@@ -673,7 +673,7 @@
   <section id="screen-typing" class="screen">
     <div class="top-row">
       <span>挑戦 <b id="attemptNo">1</b> 回目</span>
-      <span>ゾーン外ワード <b id="outWordCount">0</b></span>
+      <span>ゾーン外ワード <b id="outWordCount">0/3</b></span>
     </div>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
     <div class="text-panel" id="textPanel"></div>
@@ -10880,7 +10880,6 @@ Technology and LICENSEE agrees to preserve same.</pre>
     } else {
       outCount++;
       outWordTotal++;
-      outWordCountEl.textContent = outWordTotal;
       outWordLog.push({ display: w.display, speed: speed, type: speed < zoneLow ? 'slow' : 'fast' });
       if (outCount >= PENALTY_TRIGGER){
         requiredKeys += PENALTY_KEYS;
@@ -10891,6 +10890,7 @@ Technology and LICENSEE agrees to preserve same.</pre>
         updateProgress();
       }
     }
+    outWordCountEl.textContent = outCount + '/' + PENALTY_TRIGGER;
     speedBar.classList.toggle('pending', outCount === PENALTY_TRIGGER - 1);
   }
   function rankFor(seconds){
@@ -10953,7 +10953,7 @@ Technology and LICENSEE agrees to preserve same.</pre>
     sokuonCount = 0;
 
     attemptNoEl.textContent = attemptNo;
-    outWordCountEl.textContent = outWordTotal;
+    outWordCountEl.textContent = '0/' + PENALTY_TRIGGER;
     render();
     updateProgress();
     updateStatsDisplay();
