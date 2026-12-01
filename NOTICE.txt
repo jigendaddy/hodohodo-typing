@@ -10,7 +10,7 @@ License: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
   https://www.edrdg.org/edrdg/license.html
   https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
 Used via jmdict-simplified: https://github.com/scriptin/jmdict-simplified
-JMdict version: 3.6.2 / dictDate 2026-11-16
+JMdict version: 3.6.2 / dictDate 2026-11-30
 
 [Japanese WordNet]
 日本語ワードネット （2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi
