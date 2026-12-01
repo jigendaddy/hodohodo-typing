@@ -1,0 +1,14 @@
+name: Schedule Trigger Test
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm scheduled execution
+        run: |
+          echo "Scheduled execution is working"
+          date -u
