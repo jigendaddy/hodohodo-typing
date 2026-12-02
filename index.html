@@ -433,6 +433,9 @@
   }
 
   .hint { text-align: center; margin-top: 26px; font-size: 12px; color: var(--text-muted); }
+  .words-missing { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--miss); border-radius: 8px; color: var(--miss); font-size: 14px; line-height: 1.6; }
+  .words-missing[hidden] { display: none; }
+  .words-missing b { font-weight: 700; }
   .ime-notice { text-align: center; margin-top: 18px; font-size: 13px; font-weight: 600; color: var(--text); }
   .ime-notice[hidden] { display: none; }
 
@@ -671,6 +674,10 @@
       ミスをすると最初からやり直し。<br><br>
       単語は <b>よみ,表記</b> の形式（例：<b>とうきょう,東京</b>）。「si」「shi」どちらでも打てます。
     </p>
+    <div class="words-missing" id="wordsMissing" role="alert" hidden>
+      <b>標準の単語リスト（words.js）を読み込めませんでした。</b><br>
+      <code>index.html</code> と同じフォルダに <code>words.js</code> を置いて開き直してください（<code>index.html</code> だけを保存した場合などに起こります）。
+    </div>
     <textarea id="wordList" spellcheck="false"></textarea>
     <div class="field-row">
       <div class="target-input">
@@ -901,6 +908,9 @@ Technology and LICENSEE agrees to preserve same.</pre>
   const wordListEl = document.getElementById('wordList');
   const resetWordsBtn = document.getElementById('resetWordsBtn');
   const DEFAULT_TEXT = DEFAULT_WORDS.join('\n');   // 標準の単語リスト(単語欄が同じ内容か比べる用)
+  const wordsMissingEl = document.getElementById('wordsMissing');
+  const wordsMissing = DEFAULT_WORDS.length === 0;   // words.js が読み込めなかった(または空だった)
+  if (wordsMissing) wordsMissingEl.hidden = false;
   const wordCountEl = document.getElementById('wordCount');
   const targetCountEl = document.getElementById('targetCount');
   const startBtn = document.getElementById('startBtn');
@@ -1169,7 +1179,7 @@ Technology and LICENSEE agrees to preserve same.</pre>
   }
 
   function refreshWordCount(){
-    resetWordsBtn.disabled = (wordListEl.value === DEFAULT_TEXT);
+    resetWordsBtn.disabled = wordsMissing || (wordListEl.value === DEFAULT_TEXT);
     const minLen = Math.max(1, parseInt(minLenEl.value, 10) || 1);
     const maxLen = Math.max(minLen, parseInt(maxLenEl.value, 10) || minLen);
     const list = parseWords(minLen, maxLen);
@@ -1204,6 +1214,7 @@ Technology and LICENSEE agrees to preserve same.</pre>
     refreshWordCount();
   });
   resetWordsBtn.addEventListener('click', () => {
+    if (wordsMissing) return;   // 標準リストがないので、戻すと単語欄が空になってしまう
     if (!confirm('編集した単語リストを破棄して、標準の単語リストに戻します。よろしいですか？')) return;
     wordListEl.value = DEFAULT_TEXT;
     try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
