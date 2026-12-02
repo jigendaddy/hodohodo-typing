@@ -32,8 +32,8 @@ jobs:
 
       - name: Generate wordlist and update index.html
         run: |
-          # 単語リストを作り、index.html の DEFAULT_WORDS と、
-          # クレジット画面のJMdictの版・語数も書き換える。
+          # 単語リストを作り、words.js の DEFAULT_WORDS と、
+          # index.html のクレジット画面のJMdictの版・語数も書き換える。
           # 語数が極端に少ない・大きく減るときは、何も書き換えずに失敗する。
           python build_wordlist.py --wordnet-xml wnja-2.1.xml --download --out out --update-html index.html
 
@@ -43,7 +43,7 @@ jobs:
           cp out/NOTICE.txt out/build_report.txt .
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add index.html NOTICE.txt build_report.txt
+          git add index.html words.js NOTICE.txt build_report.txt
           if git diff --staged --quiet; then
             echo "変更なし"
           else
