@@ -433,6 +433,8 @@
   }
 
   .hint { text-align: center; margin-top: 26px; font-size: 12px; color: var(--text-muted); }
+  .ime-notice { text-align: center; margin-top: 18px; font-size: 13px; font-weight: 600; color: var(--text); }
+  .ime-notice[hidden] { display: none; }
 
   /* ---- result screen ---- */
 
@@ -748,6 +750,7 @@
       </div>
     </div>
 
+    <p class="ime-notice" id="imeNotice" hidden>日本語入力がオンになっているようです。<kbd>半角/全角</kbd> キーなどで英数入力に切り替えてください。</p>
     <p class="hint"><kbd>Esc</kbd> 中断して単語選択に戻る</p>
   </section>
 
@@ -1746,6 +1749,10 @@ Technology and LICENSEE agrees to preserve same.</pre>
     document.getElementById('devLabel2').hidden = false;
   }
 
+  const imeNoticeEl = document.getElementById('imeNotice');
+  function showImeNotice(){ imeNoticeEl.hidden = false; }
+  function hideImeNotice(){ imeNoticeEl.hidden = true; }
+
   document.addEventListener('keydown', (e) => {
     if (currentScreen === 'setup'){
       if (e.key === 'Enter'){
@@ -1769,8 +1776,16 @@ Technology and LICENSEE agrees to preserve same.</pre>
         show('setup');
         return;
       }
+      // IMEがオンのときは、キーが 'Process' などで届くため入力できない。注意を表示する
+      if (e.isComposing || e.key === 'Process' || e.keyCode === 229){
+        showImeNotice();
+        return;
+      }
+      // Ctrl/Cmd/Alt付きのショートカット(再読み込みなど)は、ゲーム側で処理せずブラウザに任せる
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key.length !== 1) return;
       e.preventDefault();
+      hideImeNotice();
       handleTypingKey(e.key);
     } else if (currentScreen === 'result'){
       if (e.key === 'Enter') beginChallenge();
