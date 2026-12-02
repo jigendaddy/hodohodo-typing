@@ -79,6 +79,8 @@
   }
 
   #app { width: 100%; max-width: 640px; }
+  /* メーター非表示でプレイ中は、画面中央ではなく上寄せにする */
+  body.play-top { align-items: flex-start; padding-top: 16px; }
 
   .screen { display: none; }
   .screen.active { display: block; animation: rise .35s ease; }
@@ -231,6 +233,10 @@
   .out-segment.active {
     background: var(--amber);
     box-shadow: 0 0 6px var(--amber-glow);
+  }
+  .out-segment.active.fast {
+    background: var(--fast-label);
+    box-shadow: 0 0 6px var(--fast-label);
   }
   .progress-track {
     width: 100%; height: 4px;
@@ -698,7 +704,7 @@
         <label for="zoneLow">速度ゾーン 下限</label>
         <input type="number" id="zoneLow" value="4.0" min="0.5" max="20" step="0.1">
         <label for="zoneHigh">上限</label>
-        <input type="number" id="zoneHigh" value="5.0" min="0.5" max="20" step="0.1">
+        <input type="number" id="zoneHigh" value="6.0" min="0.5" max="20" step="0.1">
         <span>打/秒</span>
       </div>
       <label class="meter-option" for="showMeterRow">
@@ -934,7 +940,13 @@ Technology and LICENSEE agrees to preserve same.</pre>
   const zoneHighEl = document.getElementById('zoneHigh');
   const showMeterRowEl = document.getElementById('showMeterRow');
   const meterRowEl = document.querySelector('.meter-row');
-  function applyMeterVisibility(){ meterRowEl.classList.toggle('is-hidden', !showMeterRowEl.checked); }
+  function syncPlayLayout(){
+    document.body.classList.toggle('play-top', currentScreen === 'typing' && !showMeterRowEl.checked);
+  }
+  function applyMeterVisibility(){
+    meterRowEl.classList.toggle('is-hidden', !showMeterRowEl.checked);
+    syncPlayLayout();
+  }
   const zoneWarn = document.getElementById('zoneWarn');
   const statZone = document.getElementById('statZone');
   const statWord = document.getElementById('statWord');
@@ -943,13 +955,21 @@ Technology and LICENSEE agrees to preserve same.</pre>
   let outIndicatorTimer = null;
   function updateOutIndicator(count){
     const shown = Math.max(0, Math.min(PENALTY_TRIGGER, count));
+    // 点灯している本数ぶん、直近のゾーン外ワードの種類(fast=速度超過 / slow=未達)で色分けする
+    const types = shown > 0 ? outWordLog.slice(-shown).map(e => e.type) : [];
     outWordSegments.forEach((segment, index) => {
+      const type = types[index];
       segment.classList.toggle('active', index < shown);
+      segment.classList.toggle('fast', type === 'fast');
+      segment.classList.toggle('slow', type === 'slow');
       segment.classList.remove('pending');
     });
+    const fastN = types.filter(t => t === 'fast').length;
+    const slowN = types.filter(t => t === 'slow').length;
     outWordIndicatorEl.setAttribute(
       'aria-label',
-      '連続ゾーン外ワード ' + shown + '/' + PENALTY_TRIGGER
+      '連続ゾーン外ワード ' + shown + '/' + PENALTY_TRIGGER +
+      (shown > 0 ? '(速度超過 ' + fastN + '、未達 ' + slowN + ')' : '')
     );
   }
   const speedBar = document.getElementById('speedBar');
@@ -967,6 +987,7 @@ Technology and LICENSEE agrees to preserve same.</pre>
     Object.keys(screens).forEach(k => screens[k].classList.remove('active'));
     screens[name].classList.add('active');
     currentScreen = name;
+    syncPlayLayout();
   }
 
   // ---- theme ----
@@ -1236,7 +1257,7 @@ Technology and LICENSEE agrees to preserve same.</pre>
   let requiredKeys = 768;
   let creditCount = 0;
   let wordCompleteCount = 0; // 上部カウンター表示用：打ち終わった単語の打鍵数のみ加算
-  let zoneLow = 4.0, zoneHigh = 5.0;
+  let zoneLow = 4.0, zoneHigh = 6.0;
   const missRestart = true;
   let outCount = 0, penaltyCount = 0;
   let curWord = { t0: null, keys: 0, display: '' };
