@@ -9,7 +9,8 @@
 
 | ファイル | 内容 |
 |---|---|
-| `index.html` | ゲーム本体（標準の単語リストとクレジット画面を含む） |
+| `index.html` | ゲーム本体（クレジット画面を含む） |
+| `words.js` | 標準の単語リスト（`window.DEFAULT_WORDS`。`index.html` と同じフォルダに置く） |
 | `build_wordlist.py` | 標準単語リストの作成スクリプト |
 | `.github/workflows/update-wordlist.yml` | 単語リストを自動更新するGitHub Actionsの設定 |
 | `NOTICE.txt` | クレジットとライセンス全文（Actionsが自動で出力。単語リストを単体で配布するときに同梱） |
