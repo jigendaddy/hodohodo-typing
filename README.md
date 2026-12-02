@@ -23,7 +23,7 @@
 本プロジェクトでは、JMdict / 日本語WordNet / wordfreq から派生した単語リストを使用しています。
 EDRDG（JMdict）のライセンス（第4条）は、データを使うソフトに、最新版から定期的に更新する手順を持つことを求めているため、**GitHub Actionsによる自動更新の仕組み**を導入しています。
 
-単語リストは、ゲーム本体とは別にGitHub Actionsが定期的にJMdictを取得し、そのデータをもとに自動生成・更新します。更新された単語リストはゲーム本体に組み込まれるため、遊ぶ人がJMdictを取得したり、更新操作をしたりする必要はありません。
+単語リストは、ゲーム本体とは別にGitHub Actionsが定期的にJMdictを取得し、そのデータをもとに自動生成・更新します。更新された単語リストは `words.js` に書き込まれ、ゲーム本体（`index.html`）が読み込むため、遊ぶ人がJMdictを取得したり、更新操作をしたりする必要はありません。
 
 更新後の標準単語リストは、次回ページを読み込んだときから適用されます。すでにプレイ中の場合は、ページを再読み込みしない限り、読み込み済みの単語リストがそのまま使用されます。
 
@@ -32,8 +32,8 @@ EDRDG（JMdict）のライセンス（第4条）は、データを使うソフ�
 **仕組み:**
 * 毎月1日（日本時間 9:00）にGitHub Actionsが自動で起動します。手動でも実行できます（Actionsの画面の「Run workflow」）。
 * 日本語WordNetのXMLと、JMdictの最新版（jmdict-simplified）を取得し、単語リストを再生成します。
-* `build_wordlist.py` が、`index.html` の標準単語リスト（`DEFAULT_WORDS`）と、クレジット画面のJMdictの版・語数を、自動で書き換えます。
-* 変更があれば、`index.html`・`NOTICE.txt`・`build_report.txt` をコミットします。変更がなければ、何もしません。
+* `build_wordlist.py` が、`words.js` の標準単語リスト（`DEFAULT_WORDS`）と、`index.html` のクレジット画面のJMdictの版・語数を、自動で書き換えます。
+* 変更があれば、`index.html`・`words.js`・`NOTICE.txt`・`build_report.txt` をコミットします。変更がなければ、何もしません。
 
 **安全のための仕組み:** 次の場合は、何も書き換えずに、実行を失敗にします。
 * 日本語WordNetの取得に失敗した、または見出し語が極端に少ない場合
@@ -52,7 +52,7 @@ pip install "wordfreq[cjk]"
 curl -fL -o wnja-2.1.xml https://github.com/bond-lab/wnja/releases/download/v2.1/wnja-2.1.xml
 python build_wordlist.py --wordnet-xml wnja-2.1.xml --download --out out --update-html index.html
 ```
-`--update-html` を付けると、`index.html` の単語リストと、クレジット画面のJMdictの版・語数も、自動で書き換わります。
+`--update-html` を付けると、`index.html` と同じフォルダの `words.js`（単語リスト）と、`index.html` のクレジット画面のJMdictの版・語数が、自動で書き換わります。
 
 ## 単語リストの作り方（手動実行）
 

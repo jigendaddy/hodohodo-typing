@@ -28,7 +28,7 @@
     build_report.txt           各段階の語数と、使ったJMdictの版
 
 ■ 主なオプション
-    --update-html FILE  生成したリストと、クレジット画面のJMdictの版・語数を、HTMLに書き込む
+    --update-html FILE  生成したリストを同じフォルダの words.js に、クレジット画面のJMdictの版・語数をHTMLに書き込む
     --prefer-kanji      同じ読みの語が複数あるとき、漢字を含む語を優先する(省略時は先に出た語)
     --min-words N       最終的な語数がN未満なら失敗にする(既定 5000)
     --min-wordnet N     XML入力で見出し語がN未満なら失敗にする(既定 50000。取得失敗の検出用)
@@ -245,16 +245,21 @@ def build_all_readings(full):
 
 # ---- HTMLへの反映 ---------------------------------------------------------
 def update_html(path, kept, jm_ver, jm_date, wn_count, max_drop):
-    """HTMLの標準単語リストと、クレジット画面のJMdictの版・語数を書き換える。
-    HTMLの構造が想定と違う場合や、語数が大きく減る場合は、何も書き換えずに失敗にする。"""
+    """標準単語リスト(HTMLと同じフォルダの words.js)と、HTMLのクレジット画面の
+    JMdictの版・語数を書き換える。
+    構造が想定と違う場合や、語数が大きく減る場合は、何も書き換えずに失敗にする。"""
     p = Path(path)
+    wp = p.parent / "words.js"
     raw = p.read_bytes().decode("utf-8")
-    nl = "\r\n" if "\r\n" in raw else "\n"
     new_n = len(kept)
 
-    m = re.search(r"const DEFAULT_WORDS = (\[[^\]]*\]);?", raw)
+    if not wp.exists():
+        sys.exit(f"{wp} が見つかりません。何も書き込みません。")
+    wraw = wp.read_bytes().decode("utf-8")
+    nl = "\r\n" if "\r\n" in wraw else "\n"
+    m = re.search(r"window\.DEFAULT_WORDS = (\[[^\]]*\]);?", wraw)
     if not m:
-        sys.exit("HTMLに DEFAULT_WORDS が見つかりません。何も書き込みません。")
+        sys.exit("words.js に window.DEFAULT_WORDS が見つかりません。何も書き込みません。")
     try:
         old_n = len(json.loads(m.group(1)))
     except ValueError:
@@ -265,8 +270,10 @@ def update_html(path, kept, jm_ver, jm_date, wn_count, max_drop):
     lines = [f"{r},{w}" for w, r in kept]
     arr = json.dumps(lines, ensure_ascii=False, separators=(",", ":"))
     arr = arr.replace('","', '",' + nl + '    "')
-    out = raw[:m.start()] + "const DEFAULT_WORDS = " + arr + ";" + raw[m.end():]
+    wout = wraw[:m.start()] + "window.DEFAULT_WORDS = " + arr + ";" + wraw[m.end():]
 
+    # HTML側は、クレジット画面の版・語数だけを書き換える(書き込みは最後にまとめて行う)
+    out = raw
     subs = [
         (r"(jmdict-simplified</a>) [^<（]*（[^）]*版）", rf"\1 {jm_ver}（{jm_date}版）"),
         (r"見出し語（約[\d,]+語）", f"見出し語（約{round(wn_count, -3):,}語）"),
@@ -276,6 +283,7 @@ def update_html(path, kept, jm_ver, jm_date, wn_count, max_drop):
         out, n = re.subn(pat, rep_, out)
         if n != 1:
             sys.exit(f"HTMLの更新箇所が見つかりません: {pat}。何も書き込みません。")
+    wp.write_bytes(wout.encode("utf-8"))
     p.write_bytes(out.encode("utf-8"))
 
 
