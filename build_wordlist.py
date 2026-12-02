@@ -36,9 +36,10 @@
     失敗にしたときは、HTMLを書き換えず、終了コード1で終わります。
 
 ■ 更新手順(JMdictの更新に追従するための手順)
-    1. 本スクリプトを --download 付きで再実行する(JMdictの最新版を取得して作り直す)
-    2. build_report.txt に出るJMdictの版・日付を、ゲームのクレジット画面に書き写す
-    3. words_for_game.txt の内容をゲームの標準単語リストに差し替える
+    本スクリプトを --download --update-html index.html 付きで再実行する。
+    JMdictの最新版を取得して作り直し、同じフォルダの words.js(標準単語リスト)と、
+    index.html のクレジット画面のJMdictの版・語数を自動で書き換えます。
+    (GitHub Actions の Update Wordlist が、毎月1日に同じ処理を行います)
     JMdictの更新に合わせて、定期的に(目安:数か月に1回)繰り返してください。
 
 ■ ライセンス上の注意
